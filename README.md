@@ -59,6 +59,23 @@ You can deploy without local hosting using GitHub + Vercel importing.
    - NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
    - NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
    - NEXT_PUBLIC_FIREBASE_APP_ID
+4. Add a secure token for CSV exports:
+   - CLICKSTREAM_EXPORT_TOKEN=choose-a-strong-random-string
+5. Deploy. Vercel will build Next.js and host it globally.
+
+Alternative hosting: Firebase Hosting or Render (static) will also work.
+
+You can deploy without local hosting using GitHub + Vercel importing.
+
+1. Push this repo to GitHub.
+2. In Vercel, click "New Project" and import the GitHub repo.
+3. Set the same env vars from your Firebase config in Vercel Project Settings > Environment Variables:
+   - NEXT_PUBLIC_FIREBASE_API_KEY
+   - NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+   - NEXT_PUBLIC_FIREBASE_PROJECT_ID
+   - NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+   - NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+   - NEXT_PUBLIC_FIREBASE_APP_ID
 4. Deploy. Vercel will build Next.js and host it globally.
 
 Alternative hosting: Firebase Hosting or Render (static) will also work.
@@ -82,6 +99,20 @@ service cloud.firestore {
 ```
 
 Note: Allowing all creates enables anonymous clicks; switch to auth-only if you require login.
+
+## CSV export (backend-like logs)
+
+- Secure API endpoint: GET /api/clickstream?format=csv&limit=1000
+  - Requires header Authorization: Bearer ${CLICKSTREAM_EXPORT_TOKEN}
+- Returns text/csv with columns similar to backend logs: Time, Event context (path), Component, Event name, Description, Origin, IP address, uid, path, userAgent, metadata
+- Admin page shortcut: /admin/export lets you paste the token and download a CSV file.
+
+Example PowerShell command:
+
+```
+$Headers = @{ Authorization = "Bearer $Env:CLICKSTREAM_EXPORT_TOKEN" }
+Invoke-WebRequest -Uri "https://<your-vercel-domain>/api/clickstream?format=csv&limit=1000" -Headers $Headers -OutFile clickstream.csv
+```
 
 ## Data schema example
 
