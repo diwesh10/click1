@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
   }
 
   const snap = await getDocs(qRef);
-  const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const rows = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Record<string, any>) }));
 
   if (format === 'json') {
     return NextResponse.json(rows);
